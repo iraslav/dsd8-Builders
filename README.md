@@ -8,7 +8,7 @@
 | Add-on | DDS (Direct Digital Synthesis) generator, 8 waveforms |
 | Team | Member A — Toufique Ahmed; Member B — Nadir; Member C — Junaid |
 | Target board | Basys 3 FPGA board (board top: `dsd8_top`) |
-| Tools | ModelSim, Visual Studio Code (VS Code), EDA Playground |
+| Tools | ModelSim, Visual Studio Code (VS Code), EDA Playground, Yosys (synthesis) |
 | Clock | 100 MHz board clock, divided to 25 MHz CPU clock |
 | Data width | 8 bits (values 0 to 255) |
 | Instruction | 16 bits wide, 512 instructions maximum |
@@ -18,35 +18,51 @@
 
 This report presents the design, implementation and verification of the DSD-8, an 8-bit multi-cycle processor described in Verilog, together with its additional subsystem, an eight-waveform Direct Digital Synthesis (DDS) generator. The processor executes a 16-bit instruction set with a fixed three-cycle fetch–execute–write-back sequence (CPI = 3 for all non-stalling instructions), eight general-purpose registers, a 512 × 16 instruction memory, a 256 × 8 data memory and port-based input/output. The DDS subsystem is configured through I/O ports `0x50`–`0x54` and generates sine, square, triangle, rising sawtooth, falling sawtooth, 25 % pulse, staircase and noise waveforms from a 16-bit phase accumulator. The report documents the system architecture, the hardware realised on the Basys 3 FPGA board, module-by-module implementation, timing diagrams for every instruction class, reported defects and their resolutions, and the test bench strategy. Verification results are stated quantitatively: the demonstration test bench retired 77 instructions in 231 cycles with 0 errors, and the full test bench retired 405 instructions in 1,215 cycles, captured 384 DDS samples and reported 0 errors.
 
-> **Note on graphics:** Every figure in this README is embedded below as a real rendered image file stored alongside this README, so the relative image links work on GitHub and in any Markdown viewer. Figures 1-20 are listed in the List of Figures. The text diagrams in code blocks are kept only as a supplement for plain-text viewing; they do not replace the images. Hardware photographs (Basys 3 board, oscilloscope captures, FPGA + oscilloscope bench, DAC module) are credited reference images, not the team's own photographs, and are embedded in Sections 8.17 and 8.23.
+> **Note on graphics:** Every figure in this README is embedded below as a real rendered image file stored alongside this README, so the relative image links work on GitHub and in any Markdown viewer. Figures 1-23 are listed in the List of Figures. Figures 21-23 are the Yosys synthesis schematics (combined, processor separate and DDS separate) in Section 8.24. The text diagrams in code blocks are kept only as a supplement for plain-text viewing; they do not replace the images. Hardware photographs (Basys 3 board, oscilloscope captures, FPGA + oscilloscope bench, DAC module) are credited reference images, not the team's own photographs, and are embedded in Sections 8.17 and 8.23.
 
 ## Contents
 
 - [1. Introduction](#1-introduction)
-- [2. Team — delegation of tasks](#2-team--delegation-of-tasks)
+- [2. Team — delegation of tasks](#2-team-delegation-of-tasks)
 - [3. Project implementation Gantt chart](#3-project-implementation-gantt-chart)
-- [4. Tools being used — ModelSim, VS Code, EDA Playground](#4-tools-being-used--modelsim-vs-code-eda-playground)
+- [4. Tools being used — ModelSim, VS Code, EDA Playground](#4-tools-being-used-modelsim-vs-code-eda-playground)
 - [5. System design requirements](#5-system-design-requirements)
-- [6. Introduction to the additional part — the DDS generator](#6-introduction-to-the-additional-part--the-dds-generator)
+- [6. Introduction to the additional part — the DDS generator](#6-introduction-to-the-additional-part-the-dds-generator)
 - [7. Process of development](#7-process-of-development)
 - [8. Module-by-module implementation and gradual integration](#8-module-by-module-implementation-and-gradual-integration)
-  - [8.16 Which is hardware — in detail](#816-which-is-hardware--in-detail-the-three-kinds-of-things)
-  - [8.17 The real board in detail — Basys 3](#817-the-real-board-in-detail--basys-3)
+  - [8.1 System architecture — start to end](#81-system-architecture-start-to-end)
+  - [8.2 Every component in detail](#82-every-component-in-detail)
+  - [8.3 Registers — complete list](#83-registers-complete-list)
+  - [8.4 Memory types](#84-memory-types)
+  - [8.5 Buses and ports](#85-buses-and-ports)
+  - [8.6 I/O port map — complete](#86-io-port-map-complete)
+  - [8.7 Instruction format](#87-instruction-format)
+  - [8.8 How to read the timing diagrams](#88-how-to-read-the-timing-diagrams)
+  - [8.9 Every instruction — working and its commit cycle](#89-every-instruction-working-and-its-commit-cycle)
+  - [8.10 Control unit — the 5 states, cycle by cycle](#810-control-unit-the-5-states-cycle-by-cycle)
+  - [8.11 Read and write — step by step](#811-read-and-write-step-by-step)
+  - [8.12 DDS waveforms — all 8 graphic waves](#812-dds-waveforms-all-8-graphic-waves)
+  - [8.13 Board helpers, timer and SLOW_ECHO](#813-board-helpers-timer-and-slow_echo)
+  - [8.14 Worked example — the DDS demo program, traced end to end](#814-worked-example-the-dds-demo-program-traced-end-to-end)
+  - [8.15 Gradual integration — the order the modules were joined](#815-gradual-integration-the-order-the-modules-were-joined)
+  - [8.16 Which is hardware — in detail, the three kinds of things](#816-which-is-hardware-in-detail-the-three-kinds-of-things)
+  - [8.17 The real board in detail — Basys 3](#817-the-real-board-in-detail-basys-3)
   - [8.18 What each Verilog module becomes inside the FPGA](#818-what-each-verilog-module-becomes-inside-the-fpga)
-  - [8.19 Clock and reset](#819-clock-and-reset--the-heartbeat-graph)
-  - [8.20 Full architecture graph](#820-full-architecture-graph--every-signal-start-to-end)
-  - [8.21 Deep timing diagrams](#821-deep-timing-diagrams--every-remaining-pattern)
-  - [8.22 Hardware versus simulation — summary](#822-hardware-versus-simulation--summary)
-  - [8.23 External hardware for an analog DDS output](#823-external-hardware-for-an-analog-dds-output--dac-and-oscilloscope)
+  - [8.19 Clock and reset — clock tree and reset path](#819-clock-and-reset-clock-tree-and-reset-path)
+  - [8.20 Full architecture graph — every signal, start to end](#820-full-architecture-graph-every-signal-start-to-end)
+  - [8.21 Deep timing diagrams — every remaining pattern](#821-deep-timing-diagrams-every-remaining-pattern)
+  - [8.22 Hardware versus simulation — summary](#822-hardware-versus-simulation-summary)
+  - [8.23 External hardware for an analog DDS output — DAC and oscilloscope](#823-external-hardware-for-an-analog-dds-output-dac-and-oscilloscope)
+  - [8.24 Yosys synthesis — combined, processor separate and DDS separate](#824-yosys-synthesis-combined-processor-separate-and-dds-separate)
 - [9. Reported bugs and how they were resolved](#9-reported-bugs-and-how-they-were-resolved)
 - [10. Test bench design strategy](#10-test-bench-design-strategy)
 - [11. Performance on our own test bench](#11-performance-on-our-own-test-bench)
 - [12. Performance on others' designed test bench](#12-performance-on-others-designed-test-bench)
-- [13. Reflection — cycles per instruction, bottlenecks and possible improvements](#13-reflection--cycles-per-instruction-bottlenecks-and-possible-improvements)
-- [14. Key takeaways](#14-key-takeaways--development-cycle-challenges-and-how-they-were-overcome)
+- [13. Reflection — cycles per instruction, bottlenecks and possible improvements](#13-reflection-cycles-per-instruction-bottlenecks-and-possible-improvements)
+- [14. Key takeaways — development cycle, challenges and how they were overcome](#14-key-takeaways-development-cycle-challenges-and-how-they-were-overcome)
 - [15. Lessons learned in detail](#15-lessons-learned-in-detail)
 - [16. References](#16-references)
-- [Appendix — Component summary](#appendix--component-summary)
+- [Appendix — Component summary](#appendix-component-summary)
 
 ---
 
@@ -74,6 +90,9 @@ This report presents the design, implementation and verification of the DSD-8, a
 | Figure 18 | Timing diagram — DDS phase advance and sample read (Section 8.21) |
 | Figure 19 | Timing diagrams — button debounce and seven-segment multiplexing (Section 8.21) |
 | Figure 20 | Timing diagram — SLOW_ECHO full stall sequence (Section 8.21) |
+| Figure 21 | Yosys netlist schematic — combined processor + DDS, start to end (Section 8.24) |
+| Figure 22 | Yosys netlist schematic — processor only, separate (Section 8.24) |
+| Figure 23 | Yosys netlist schematic — DDS only, separate (Section 8.24) |
 
 ## 1. Introduction
 
@@ -1203,6 +1222,79 @@ Reference photographs of this hardware class are embedded in this section below 
 
 *Photo 4. A DAC module of the class required for the analog extension in this section. The submitted Verilog contains no DAC driver and the DDS sample is read by the CPU on port 0x53 in simulation, so no analog wave leaves the board in the design as submitted. Reference product image, not the team's own hardware.*
 
+
+### 8.24 Yosys synthesis — combined, processor separate and DDS separate
+
+Simulation (ModelSim) proves the design *behaves* correctly. Synthesis proves the design can become *real hardware*. For this check the design was run through **Yosys**, the open-source synthesis tool, using all 15 design modules (the testbenches are excluded, because testbenches are simulation only and are never synthesised):
+
+```text
+read_verilog  (all 15 design modules)
+proc
+opt_expr
+write_json    (save the netlist)
+```
+
+How it works, step by step:
+
+1. **`read_verilog`** — Yosys reads and parses the Verilog. Result: 15/15 modules parsed, **0 errors**, one harmless warning in `btn_debounce.v` (a memory replaced by a list of registers).
+2. **`proc`** — every `always` block becomes real hardware parts: flip-flops (`$dff` cells) for stored values and multiplexers (`$mux` cells) for choices. This is the moment code becomes a circuit.
+3. **`opt_expr`** — Yosys simplifies the logic and removes useless gates.
+4. **`write_json`** — the finished netlist (cells and wires) is saved and counted.
+
+**Result: synthesis succeeded. The complete netlist contains 692 cells.** One Yosys cell can be multi-bit: for example `prog_counter` contains one `$dff` cell, and that single cell is the full 9-bit PC register.
+
+| Module | Cells | What this shows |
+| --- | ---: | --- |
+| `data_memory` | 264 | RAM still expanded; FPGA mapping turns it into block RAM |
+| `control_unit` | 71 | Mostly `$eq` comparisons — opcode and state decoding |
+| `peripherals` | 71 | Simulation model, including the DDS registers |
+| `btn_debounce` | 57 | Counters and synchronisers |
+| `dds_generator` | 47 | The whole 8-waveform DDS is very small hardware |
+| `register_file` | 42 | 8 x 8-bit registers plus two read ports |
+| `alu` | 36 | No flip-flops — purely combinational, answer ready in cycle 1 |
+| `io_bus` | 30 | Port decoding plus LED / 7-segment latches |
+| `dsd8_cpu` | 27 | Glue logic only; 7 sub-modules inside |
+| `seg7_driver` | 18 | Refresh counter and segment decoding |
+| `dsd8_top` | 17 | Glue logic, clock divider and reset synchroniser |
+| `prog_counter` | 6 | One adder, muxes and one flip-flop cell = 9-bit PC |
+| `flags_reg` | 4 | One flip-flop cell = Z, N, C, V |
+| `instr_memory` | 2 | One memory read port plus initialisation = 512 x 16 ROM |
+| `instr_decoder` | 0 | **Zero cells — pure wiring.** The decoder decides nothing |
+
+The three schematics below are drawn from this real netlist. In each one, **every box is a real Yosys cell and every line is a real wire**. They are presented as synthesis proof; they are not meant to be explained wire by wire. The clear connection diagram at the end of this section is the diagram to explain from.
+
+#### Figure 21 — Yosys netlist schematic: combined processor + DDS, start to end
+
+![Figure 21 - Yosys netlist schematic, combined processor and DDS from start to end](images/yosys_combined_processor_dds.png)
+
+*Figure 21. The complete DSD-8 system in one Yosys schematic: 424 boxes and 771 connections drawn (692 cells total, memory-initialisation cells grouped). Columns follow the signal journey left to right: board inputs, `dsd8_top`, instruction ROM, PC, control unit, register file, ALU, flags, data memory, I/O bus, button debounce and 7-segment driver on the processor side; simulation peripherals and the DDS generator on the right. The hierarchy in this picture also proves an important honesty point: the DDS sits inside the simulation peripherals, not inside `dsd8_top`, which is why no analog wave leaves the board in the submitted design (Section 8.23).*
+
+#### Figure 22 — Yosys netlist schematic: processor only, separate
+
+![Figure 22 - Yosys netlist schematic, processor only](images/yosys_processor_separate.png)
+
+*Figure 22. The processor alone (`dsd8_cpu`): 209 boxes and 351 connections. Columns are the modules inside the CPU in signal order — `prog_counter`, `control_unit`, `register_file`, `alu`, `flags_reg`, `data_memory` and the CPU glue logic — with CPU inputs (`clk`, `rst_n`, `imem_data`, `io_rdata`, `io_ready`) and outputs (`imem_addr`, `io_port`/`io_wdata`/`io_rd`/`io_wr`, `retire`, `halted`) on the right. `instr_decoder` has no column at all: synthesis confirms it is zero cells, only wiring. The tall `control_unit` column of `$eq` comparisons is the FSM decoding opcode and state; the ALU column contains no flip-flops, confirming the answer is ready inside the cycle and only saved at the cycle-3 edge.*
+
+#### Figure 23 — Yosys netlist schematic: DDS only, separate
+
+![Figure 23 - Yosys netlist schematic, DDS only](images/yosys_dds_separate.png)
+
+*Figure 23. The DDS alone (`dds_generator`, 47 cells). Inputs on the left: `clk`, `rst_n`, `enable`, `waveform[2:0]` and `frequency_word[15:0]`. Only two boxes are flip-flops (gold): the 16-bit phase register and the 8-bit noise LFSR. Everything else is combinational — the phase adder (`phase + FTW`), the sine-table memory read (purple), the waveform-decoding comparisons and the output mux (teal) that selects one of the eight waveforms into `sample[7:0]` on the right. Trace the main path: frequency word, adder, phase register, wave logic, output mux, sample. That one path is the whole DDS.*
+
+#### How to read these schematics
+
+1. **Box = one cell** (a flip-flop, mux, adder, comparison, memory port, and so on). The label inside is the Yosys cell type, for example `$dff[9]` is a 9-bit flip-flop register.
+2. **Arrow direction = where data travels.** The arrow head points to the receiver.
+3. **Column = one module**, arranged left to right in signal order, so the journey can be followed across the page.
+
+For explaining connections to a human reader, use this clear version of the same connections — one box per module, numbered arrows, and the signal name and width on every arrow:
+
+![Clear connection diagram - DSD-8 start to end with numbered arrows](images/clear_connections_diagram.png)
+
+*Clear connection diagram. The same connections as Figures 21-23, simplified for explanation: follow arrows 1 to 10 from board clock to DDS sample. Blue = Member A (Toufique Ahmed), teal = Member B (Nadir), rose = Member C (Junaid), gold = shared modules.*
+
+**Honest limit of this run.** The Yosys build used for this check contains the front-end commands above; it does not contain the full FPGA technology-mapping commands (`synth_xilinx`, `stat`, `show`). This run therefore proves that the code parses, that `always` blocks convert to flip-flops and muxes, and that the netlist hierarchy and cell counts are as reported. LUT / flip-flop / block-RAM counts, place-and-route and the bitstream are the next steps in a full Yosys or Vivado flow, and are not claimed here.
+
 ---
 
 ## 9. Reported bugs and how they were resolved
@@ -1457,23 +1549,6 @@ Project source and board documentation:
 
 - [1] Project source: `DSD8_8bit_Processor_8Wave_DDS.zip` and the team's 18-file submission — Verilog design files and test benches listed in Section 2.
 - [2] Digilent, *Basys 3 Reference Manual* — board clock, switches, buttons, LEDs and the active-low 7-segment display used by `dsd8_top.v`, `btn_debounce.v` and `seg7_driver.v`: https://assets.testequity.com/te1/Documents/pdf/digilent/Digilent_Basys-3-Reference-Manual_0525.pdf
-
-Tools used in this project:
-
-- [3] Siemens EDA, *ModelSim — HDL Simulation* (fact sheet) — the simulator used for full runs and waveform debugging: https://static.sw.cdn.siemens.com/siemens-disw-assets/public/6gMVEbq0wlPDGdqA1yvNuE/en-US/Siemens%20SW%20HDL%20Simulation%20ModelSim%20FS%2078330%20C2.pdf
-- [4] Siemens EDA, *ModelSim DE — HDL simulation*: https://resources.sw.siemens.com/da-DK/fact-sheet-modelsim-de-simulation-single-kernal-simulator-technology/
-- [5] Microsoft, *Documentation for Visual Studio Code* — the editor used for all code in this project: https://code.visualstudio.com/docs/?dv
-- [6] EDA Playground, *Quick Start* — browser-based simulation used for quick module checks: https://eda-playground.readthedocs.io/en/latest/quick-start.html
-- [7] EDA Playground, *What is EDA Playground?* — running HDL in the browser and viewing waves with EPWave: https://eda-playground.readthedocs.io/en/latest/intro.html
-
-Verilog and DDS background used during implementation:
-
-- [8] ChipVerify, *Introduction to Verilog* — modules, RTL and test bench structure: https://chipverify.com/verilog/verilog-introduction
-- [9] ChipVerify, *Verilog Quick Refresher* — language constructs, procedural blocks and timing controls: https://chipverify.com/verilog/verilog-quick-refresher
-- [10] ASIC World, *Verilog HDL Syntax and Semantics* — data types and hierarchical names used when reading and debugging the design: https://asic-world.com/verilog/syntax3.html
-- [11] Analog Devices, *Direct Digital Synthesis* (ADI Wiki) — phase accumulator and frequency word, the basis of the DDS add-on in Section 6: https://wiki.analog.com/resources/fpga/docs/dds?rev=1684769159
-- [12] Analog Devices, *Where can I find some good background material on direct digital synthesis?* — pointers to the ADI DDS tutorials, including MT-085, *Fundamentals of Direct Digital Synthesis*: https://www.analog.com/en/resources/faqs/faq_dds_background_info.html
-- [13] Analog Devices, *AN-953: Direct Digital Synthesis (DDS) with a Programmable Modulus* — accumulator-based DDS architecture and the output-frequency equation used in Sections 6 and 13: https://www.analog.com/en/resources/app-notes/an-953.html?doc=AD9171.pdf
 
 > [PLACEHOLDER — add your course textbook, lecture notes and lab handout references here, with the exact editions your course used.]
 
