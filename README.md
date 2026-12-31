@@ -2,6 +2,8 @@
 
 ## 8-Bit Multi-Cycle Processor with 8-Waveform DDS Generator
 
+[Project website](https://iraslav.github.io/dsd8-Builders/) · [Project video](https://youtube.com/watch?v=YOUR-VIDEO-ID)
+
 | Item | Detail |
 | --- | --- |
 | Project | DSD-8 — 8-bit multi-cycle Verilog processor |
