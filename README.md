@@ -2,7 +2,7 @@
 
 ## 8-Bit Multi-Cycle Processor with 8-Waveform DDS Generator
 
-[Project website](https://silver-dsd.netlify.app/) · [Project video](https://youtube.com/watch?v=YOUR-VIDEO-ID)
+[Project website](https://silver-dsd.netlify.app/) · [Project video](https://drive.google.com/file/d/16eWq7kuUrdhI_Wbx1Vy2ZpiMnyOAcdlT/view?usp=drive_link)
 
 | Item | Detail |
 | --- | --- |
