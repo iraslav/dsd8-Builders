@@ -1,0 +1,674 @@
+
+<!DOCTYPE html>
+<!--
+  DSD-8 DDS Project Website — exact version, ready for GitHub.
+  Upload this file as index.html at the TOP (root) of your repo,
+  together with README.md and the images/ folder (all 31 pictures).
+  Then Settings -> Pages -> branch main, folder / (root) -> Save.
+  Figures load from assets/ in the preview and automatically from
+  images/ on GitHub, so the page looks exactly the same in both places.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSD-8 DDS — 8-Bit Processor with 8-Waveform DDS Generator</title>
+<meta name="description" content="DSD-8: an 8-bit multi-cycle Verilog processor with an 8-waveform DDS generator. CPI 3, simulation PASS, Yosys synthesis proof.">
+<style>
+:root{
+  --navy:#070b26; --navy2:#0b1136; --panel:#10173f; --line:rgba(148,163,255,.22);
+  --ink:#10142b; --mut:#5a6178; --violet:#6a45ff; --violet2:#8b6bff;
+  --cyan:#22c7e6; --rose:#ff5d8f; --gold:#ffb02e; --mint:#2fd68f; --blue:#4d8dff;
+  --bg:#ffffff; --soft:#eef2f7; --cardline:#e2e7f2;
+}
+*{box-sizing:border-box} html{scroll-behavior:smooth}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);line-height:1.55;
+  background:linear-gradient(180deg,#1b1050 0,#fdf2f8 18%,#ecfeff 38%,#fff7e6 55%,#ecfdf5 72%,#eef2ff 88%,#fdf2f8 100%)}
+a{color:inherit;text-decoration:none} img{max-width:100%;height:auto;display:block}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}
+
+/* ---------- top nav (like the reference) ---------- */
+nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(8px);border-bottom:1px solid var(--line);
+  background:linear-gradient(92deg,rgba(76,29,149,.97),rgba(190,24,93,.94) 45%,rgba(8,145,178,.95) 80%,rgba(5,150,105,.95))}
+nav .wrap{display:flex;align-items:center;gap:26px;min-height:52px;flex-wrap:wrap;padding-top:6px;padding-bottom:6px}
+.brand{font-weight:800;color:#fff;letter-spacing:.02em;font-size:15px}
+nav .links{display:flex;gap:22px;flex-wrap:wrap}
+nav .links a{color:#c6cbf0;font-size:13.5px;font-weight:500}
+nav .links a:hover{color:#fff}
+
+/* ---------- hero ---------- */
+.hero{background:
+  radial-gradient(760px 420px at 88% -5%,rgba(255,93,143,.55),transparent 62%),
+  radial-gradient(680px 400px at -5% 25%,rgba(34,199,230,.45),transparent 62%),
+  radial-gradient(620px 360px at 45% 115%,rgba(255,176,46,.38),transparent 62%),
+  radial-gradient(520px 320px at 70% 55%,rgba(47,214,143,.30),transparent 65%),
+  linear-gradient(rgba(160,180,255,.10) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(160,180,255,.10) 1px,transparent 1px),
+  linear-gradient(135deg,#2a0a5e 0%,#141b6e 38%,#073b5c 72%,#063f35 100%);
+  background-size:auto,auto,auto,auto,44px 44px,44px 44px,auto;color:#eef0ff;padding:56px 0 64px}
+.kicker{color:#8fa2ff;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;line-height:1.9}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:start;margin-top:10px}
+h1{font-size:clamp(38px,4.6vw,58px);line-height:1.12;letter-spacing:-.02em;margin:0 0 22px;color:#fff;font-weight:800}
+h1 .grad{background:linear-gradient(92deg,var(--violet2),var(--rose) 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:#c9cdf2;font-size:16.5px;max-width:34em;margin:0 0 28px}
+.lede b{color:#fff}
+.btns{display:flex;gap:12px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:999px;font-weight:600;font-size:14.5px;border:1px solid var(--line);color:#eef0ff;background:rgba(255,255,255,.04)}
+.btn.primary{background:linear-gradient(92deg,#7c3aed,#db2777 55%,#f59e0b);border-color:transparent;color:#fff;box-shadow:0 8px 24px rgba(219,39,119,.40)}
+.btn:hover{filter:brightness(1.12)}
+
+/* chip diagram */
+.diagram{border:1px solid var(--line);border-radius:18px;padding:26px 22px 18px;background:rgba(13,18,54,.55)}
+.diagram .row{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center}
+.dside{text-align:center;color:#c9cdf2;font-size:12.5px}
+.dside b{color:#fff;display:block;font-size:13px;margin-top:8px}
+.dside small{color:#8b93c4}
+.chip{border:1.5px solid var(--violet2);border-radius:14px;padding:14px 16px;text-align:center;background:rgba(106,69,255,.12);min-width:168px}
+.chip h3{margin:0;color:#fff;font-size:19px;letter-spacing:.04em}
+.chip small{color:#aab2e8;font-size:11px}
+.chip .box{border:1px solid var(--line);border-radius:9px;padding:9px 8px;margin-top:10px;background:rgba(7,11,38,.55)}
+.chip .box b{color:#fff;font-size:13.5px;letter-spacing:.06em}
+.chip .box span{display:block;color:#9aa3d8;font-size:11px;line-height:1.5}
+.chip .box.dds{border-color:rgba(47,214,143,.55);background:rgba(47,214,143,.08)}
+.bus{color:#8b93c4;font-size:10.5px;margin-top:8px;letter-spacing:.08em}
+.leds{display:flex;flex-direction:column;gap:9px;align-items:center}
+.led{width:15px;height:15px;border-radius:50%;background:#2a3163;border:1px solid var(--line)}
+.led.on{background:var(--gold);box-shadow:0 0 14px var(--gold)}
+.led.on2{background:var(--cyan);box-shadow:0 0 14px var(--cyan)}
+.diagram figcaption{color:#9aa3d8;font-size:12.5px;margin-top:18px;line-height:1.6}
+.wave-mini{width:100%;max-width:130px;margin:0 auto}
+
+/* stat cards — two columns, like the reference */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:52px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:20px 22px;background:rgba(16,23,63,.55)}
+.stats .stat:nth-child(1){background:linear-gradient(135deg,rgba(106,69,255,.42),rgba(16,23,63,.55));border-color:rgba(167,139,250,.6)}
+.stats .stat:nth-child(2){background:linear-gradient(135deg,rgba(34,199,230,.38),rgba(16,23,63,.55));border-color:rgba(103,232,249,.55)}
+.stats .stat:nth-child(3){background:linear-gradient(135deg,rgba(255,93,143,.38),rgba(16,23,63,.55));border-color:rgba(249,168,212,.55)}
+.stats .stat:nth-child(4){background:linear-gradient(135deg,rgba(255,176,46,.36),rgba(16,23,63,.55));border-color:rgba(252,211,77,.55)}
+.stats .stat:nth-child(5){background:linear-gradient(135deg,rgba(47,214,143,.36),rgba(16,23,63,.55));border-color:rgba(110,231,183,.55)}
+.stats .stat:nth-child(6){background:linear-gradient(135deg,rgba(77,141,255,.40),rgba(16,23,63,.55));border-color:rgba(147,197,253,.55)}
+.stat .sub{color:#d7dbf7}
+.stat .num{font-size:34px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+.stat .lab{color:#fff;font-weight:700;font-size:14px;margin-top:2px}
+.stat .sub{color:#d7dbf7;font-size:13px;margin-top:3px}
+.n1{color:#b7a6ff}.n2{color:#7fe3f5}.n3{color:#ffb3c9}.n4{color:#ffd08a}.n5{color:#93ecc4}.n6{color:#a9c6ff}
+
+/* ---------- sections ---------- */
+section{padding:72px 0}
+section.soft{background:var(--soft)}
+/* colourful section washes — one hue family per section, panels stay white for readability */
+#overview{background:radial-gradient(720px 380px at 100% 0%,rgba(255,93,143,.28),transparent 60%),radial-gradient(620px 340px at 0% 100%,rgba(139,107,255,.26),transparent 60%),linear-gradient(180deg,#fdf2f8,#f3efff)}
+#interactive{background:radial-gradient(720px 380px at 0% 0%,rgba(34,199,230,.30),transparent 60%),radial-gradient(620px 340px at 100% 100%,rgba(77,141,255,.26),transparent 60%),linear-gradient(180deg,#ecfeff,#eef4ff)}
+#processor{background:radial-gradient(720px 380px at 100% 0%,rgba(255,176,46,.32),transparent 60%),radial-gradient(620px 340px at 0% 100%,rgba(255,93,143,.20),transparent 60%),linear-gradient(180deg,#fff8e6,#fff1f2)}
+#why-dds{background:radial-gradient(720px 380px at 0% 0%,rgba(47,214,143,.30),transparent 60%),radial-gradient(620px 340px at 100% 100%,rgba(34,199,230,.24),transparent 60%),linear-gradient(180deg,#ecfdf5,#ecfeff)}
+#timing{background:radial-gradient(720px 380px at 100% 0%,rgba(244,114,182,.28),transparent 60%),radial-gradient(620px 340px at 0% 100%,rgba(251,146,60,.24),transparent 60%),linear-gradient(180deg,#fdf2f8,#fff7ed)}
+#proof{background:radial-gradient(720px 380px at 0% 0%,rgba(99,102,241,.28),transparent 60%),radial-gradient(620px 340px at 100% 100%,rgba(34,199,230,.24),transparent 60%),linear-gradient(180deg,#eef2ff,#ecfeff)}
+#team{background:radial-gradient(720px 380px at 100% 0%,rgba(52,211,153,.28),transparent 60%),radial-gradient(620px 340px at 0% 100%,rgba(251,191,36,.26),transparent 60%),linear-gradient(180deg,#f0fdf4,#fffbeb)}
+#overview .pill{background:#fce7f3;color:#be185d}#overview .pill i{background:#db2777}
+#interactive .pill{background:#cffafe;color:#0e7490}#interactive .pill i{background:#0891b2}
+#processor .pill{background:#fef3c7;color:#b45309}#processor .pill i{background:#d97706}
+#why-dds .pill{background:#d1fae5;color:#047857}#why-dds .pill i{background:#059669}
+#timing .pill{background:#fce7f3;color:#be185d}#timing .pill i{background:#e11d48}
+#proof .pill{background:#e0e7ff;color:#4338ca}#proof .pill i{background:#4f46e5}
+#team .pill{background:#dcfce7;color:#15803d}#team .pill i{background:#16a34a}
+.cards3 .card:nth-child(1) .no{background:linear-gradient(135deg,#db2777,#8b5cf6)}
+.cards3 .card:nth-child(2) .no{background:linear-gradient(135deg,#0891b2,#2563eb)}
+.cards3 .card:nth-child(3) .no{background:linear-gradient(135deg,#d97706,#059669)}
+.card,.stepper,.fig,table{box-shadow:0 10px 28px rgba(76,29,149,.10)}
+.pill{display:inline-flex;align-items:center;gap:9px;background:#e9e4ff;color:var(--violet);font-size:11.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;padding:5px 14px 5px 6px;border-radius:999px}
+.pill i{font-style:normal;background:var(--violet);color:#fff;border-radius:999px;padding:2px 8px;letter-spacing:.05em}
+h2{font-size:clamp(27px,3.2vw,36px);letter-spacing:-.02em;margin:18px 0 10px;line-height:1.2}
+.intro{color:var(--mut);max-width:44em;margin:0 0 34px;font-size:16px}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:#fff;border:1px solid var(--cardline);border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(16,20,43,.04)}
+.card .no{width:30px;height:30px;border-radius:50%;background:var(--violet);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;font-size:14px;margin-bottom:14px}
+.card h3{margin:0 0 8px;font-size:17.5px}
+.card p{color:var(--mut);font-size:14.5px;margin:0}
+.strip{margin-top:18px;border:1px solid var(--cardline);border-radius:14px;padding:16px 20px;background:#fbfcfe;color:var(--mut);font-size:14.5px}
+.strip b{color:var(--ink)}
+
+/* stepper */
+.stepper{background:#fff;border:1px solid var(--cardline);border-radius:16px;padding:22px;box-shadow:0 2px 12px rgba(16,20,43,.05)}
+.stepper label{font-size:13px;color:var(--mut);display:block;margin-bottom:6px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+select{font:inherit;font-size:14.5px;padding:10px 12px;border:1px solid var(--cardline);border-radius:9px;background:#fff;max-width:100%}
+.sbtn{font:inherit;font-weight:600;font-size:14px;padding:10px 18px;border-radius:9px;border:1px solid var(--cardline);background:#fff;cursor:pointer}
+.sbtn.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+.sbtn:hover{filter:brightness(1.06)}
+.cyc{margin-left:auto;color:var(--mut);font-size:13px}
+.stages{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.stage{font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px;border:1px solid var(--cardline);color:var(--mut);background:#fff}
+.stage.active{background:var(--violet);border-color:var(--violet);color:#fff}
+.blocks{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.block{border:1px solid var(--cardline);border-radius:12px;padding:14px 10px;text-align:center;color:var(--mut);font-size:13px;background:#fbfcfe;transition:all .25s}
+.block b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}
+.block.lit{border-color:var(--violet);background:#efeaff;box-shadow:0 0 0 3px rgba(106,69,255,.15)}
+.explain{background:var(--navy);color:#dfe3ff;border-radius:12px;padding:18px 20px;margin-top:16px;font-size:15px;min-height:76px}
+.explain b{color:#fff}
+.explain .tech{display:block;color:#9aa3d8;font-size:13.5px;margin-top:6px}
+
+/* tables + figures */
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--cardline);border-radius:14px;overflow:hidden;font-size:14.5px}
+th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--cardline)}
+th{background:#f4f6fb;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+tr:last-child td{border-bottom:none}
+.fig{border:1px solid var(--cardline);border-radius:16px;background:#fff;padding:16px;margin-top:18px}
+.fig figcaption{color:var(--mut);font-size:13.5px;margin-top:10px}
+.figgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.figgrid .fig{margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.spec{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.spec div{border:1px solid var(--cardline);border-radius:12px;padding:14px 16px;background:#fbfcfe}
+.spec b{display:block;font-size:15px}
+.spec span{color:var(--mut);font-size:13.5px}
+
+/* live DDS */
+.live{color:#eef0ff;background:
+  radial-gradient(760px 400px at 0% 0%,rgba(219,39,119,.45),transparent 62%),
+  radial-gradient(700px 380px at 100% 20%,rgba(8,145,178,.45),transparent 62%),
+  radial-gradient(640px 340px at 50% 115%,rgba(5,150,105,.40),transparent 62%),
+  linear-gradient(135deg,#2a0a5e,#101a6e 45%,#073b5c 100%)}
+.live .pill{background:rgba(255,255,255,.14);color:#fbcfe8}.live .pill i{background:linear-gradient(135deg,#db2777,#f59e0b)}
+.live h2{color:#fff}.live .intro{color:#b9bfe8}
+.scope{border:1px solid var(--line);border-radius:16px;background:rgba(10,14,44,.7);padding:18px}
+canvas{width:100%;height:260px;display:block}
+.waves{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}
+.wbtn{font:inherit;font-size:13.5px;font-weight:600;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:#dfe3ff;cursor:pointer}
+.wbtn.active{background:var(--violet);border-color:var(--violet);color:#fff}
+.slider-row{display:flex;gap:16px;align-items:center;flex-wrap:wrap;color:#c9cdf2;font-size:14px}
+input[type=range]{flex:1;min-width:180px;accent-color:var(--violet2)}
+.readouts{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:18px}
+.readout{border:1px solid var(--line);border-radius:12px;padding:13px 16px;background:rgba(16,23,63,.55)}
+.readout small{color:#8b93c4;display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase}
+.readout b{color:#fff;font-size:19px}
+
+.note{border:1px solid #ffd9a8;background:#fff8ec;border-radius:14px;padding:16px 20px;color:#6b5316;font-size:14.5px;margin-top:18px}
+footer{color:#e0e7ff;padding:44px 0;font-size:14px;
+  background:linear-gradient(92deg,#4c1d95,#be185d 40%,#0369a1 75%,#047857)}
+footer b{color:#fff}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+
+@media(max-width:900px){
+  .hero-grid{grid-template-columns:1fr}
+  .cards3,.two,.figgrid{grid-template-columns:1fr}
+  .blocks{grid-template-columns:repeat(2,1fr)}
+  .readouts{grid-template-columns:1fr 1fr}
+}
+@media(max-width:560px){
+  .wrap{padding:0 18px}
+  .stats{grid-template-columns:1fr}
+  .spec{grid-template-columns:1fr}
+  nav .links{gap:14px}
+  .cyc{margin-left:0}
+  section{padding:52px 0}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.block{transition:none}}
+
+/* ---------- MORE COLOURFUL ---------- */
+body{background:linear-gradient(180deg,#2a0a5e 0,#fbcfe8 16%,#a5f3fc 34%,#fde68a 52%,#a7f3d0 70%,#c7d2fe 86%,#fbcfe8 100%)}
+nav{background:linear-gradient(92deg,#7c3aed,#db2777 28%,#f59e0b 52%,#059669 76%,#0284c7);border-bottom:3px solid #facc15;box-shadow:0 6px 24px rgba(219,39,119,.35)}
+nav .links a{color:#fff;font-weight:700;text-shadow:0 1px 6px rgba(0,0,0,.35)}
+.brand{background:#fff;color:#7c3aed;padding:3px 12px;border-radius:999px}
+.hero{background:
+  radial-gradient(820px 460px at 92% -5%,rgba(255,45,149,.85),transparent 62%),
+  radial-gradient(760px 440px at -5% 20%,rgba(0,212,255,.75),transparent 62%),
+  radial-gradient(700px 400px at 42% 118%,rgba(255,170,0,.80),transparent 62%),
+  radial-gradient(620px 380px at 72% 58%,rgba(0,230,150,.60),transparent 65%),
+  radial-gradient(520px 340px at 18% 88%,rgba(168,85,247,.75),transparent 65%),
+  linear-gradient(rgba(255,255,255,.13) 1px,transparent 1px),
+  linear-gradient(90deg,rgba(255,255,255,.13) 1px,transparent 1px),
+  linear-gradient(135deg,#4c1d95 0%,#9d174d 34%,#075985 68%,#065f46 100%);
+  background-size:auto,auto,auto,auto,auto,44px 44px,44px 44px,auto}
+.kicker{color:#fff;background:linear-gradient(92deg,rgba(124,58,237,.85),rgba(219,39,119,.85),rgba(2,132,199,.85));display:inline-block;padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.45)}
+h1 .grad{background:linear-gradient(92deg,#c4b5fd,#f9a8d4 30%,#fcd34d 55%,#6ee7b7 78%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:#fff}.lede b{color:#fde68a}
+.btn{background:linear-gradient(92deg,#0891b2,#059669);border-color:rgba(255,255,255,.5);color:#fff;font-weight:700;box-shadow:0 8px 24px rgba(8,145,178,.45)}
+.btn.primary{background:linear-gradient(92deg,#7c3aed,#db2777 48%,#f59e0b);box-shadow:0 10px 30px rgba(219,39,119,.55)}
+.diagram{background:linear-gradient(160deg,rgba(76,29,149,.88),rgba(157,23,77,.82) 48%,rgba(7,89,133,.88));border:2px solid #f9a8d4;box-shadow:0 18px 44px rgba(0,0,0,.35),0 0 0 4px rgba(103,232,249,.25)}
+.chip{border:2px solid #facc15;background:linear-gradient(160deg,rgba(124,58,237,.65),rgba(219,39,119,.45))}
+.chip .box{background:linear-gradient(135deg,rgba(2,132,199,.75),rgba(124,58,237,.65));border-color:#67e8f9}
+.chip .box.dds{background:linear-gradient(135deg,rgba(5,150,105,.85),rgba(8,145,178,.75));border-color:#6ee7b7}
+.diagram figcaption,.dside,.dside small{color:#fff}
+.stats .stat{color:#fff;border:2px solid rgba(255,255,255,.55);box-shadow:0 14px 32px rgba(0,0,0,.28)}
+.stats .stat:nth-child(1){background:linear-gradient(135deg,#7c3aed,#db2777)}
+.stats .stat:nth-child(2){background:linear-gradient(135deg,#0284c7,#0891b2 55%,#059669)}
+.stats .stat:nth-child(3){background:linear-gradient(135deg,#e11d48,#f97316)}
+.stats .stat:nth-child(4){background:linear-gradient(135deg,#d97706,#e11d48)}
+.stats .stat:nth-child(5){background:linear-gradient(135deg,#059669,#0284c7)}
+.stats .stat:nth-child(6){background:linear-gradient(135deg,#2563eb,#7c3aed)}
+.stat .num,.stat .lab,.stat .sub{color:#fff}.stat .sub{opacity:.96}
+
+/* vivid section washes */
+#overview{background:radial-gradient(760px 420px at 100% 0%,rgba(236,72,153,.55),transparent 62%),radial-gradient(680px 380px at 0% 100%,rgba(139,92,246,.55),transparent 62%),linear-gradient(180deg,#fbcfe8,#ddd6fe)}
+#interactive{background:radial-gradient(760px 420px at 0% 0%,rgba(6,182,212,.55),transparent 62%),radial-gradient(680px 380px at 100% 100%,rgba(59,130,246,.55),transparent 62%),linear-gradient(180deg,#a5f3fc,#bfdbfe)}
+#processor{background:radial-gradient(760px 420px at 100% 0%,rgba(245,158,11,.60),transparent 62%),radial-gradient(680px 380px at 0% 100%,rgba(236,72,153,.45),transparent 62%),linear-gradient(180deg,#fde68a,#fbcfe8)}
+#why-dds{background:radial-gradient(760px 420px at 0% 0%,rgba(16,185,129,.55),transparent 62%),radial-gradient(680px 380px at 100% 100%,rgba(6,182,212,.50),transparent 62%),linear-gradient(180deg,#a7f3d0,#a5f3fc)}
+#timing{background:radial-gradient(760px 420px at 100% 0%,rgba(244,114,182,.60),transparent 62%),radial-gradient(680px 380px at 0% 100%,rgba(249,115,22,.55),transparent 62%),linear-gradient(180deg,#fbcfe8,#fed7aa)}
+#proof{background:radial-gradient(760px 420px at 0% 0%,rgba(99,102,241,.60),transparent 62%),radial-gradient(680px 380px at 100% 100%,rgba(6,182,212,.55),transparent 62%),linear-gradient(180deg,#c7d2fe,#a5f3fc)}
+#team{background:radial-gradient(760px 420px at 100% 0%,rgba(52,211,153,.60),transparent 62%),radial-gradient(680px 380px at 0% 100%,rgba(251,191,36,.65),transparent 62%),linear-gradient(180deg,#bbf7d0,#fde68a)}
+.intro{color:#26304d;font-weight:500}
+h2{background:linear-gradient(92deg,#7c3aed,#db2777 45%,#0284c7);-webkit-background-clip:text;background-clip:text;color:transparent}
+#processor h2,#timing h2{background:linear-gradient(92deg,#b45309,#e11d48 55%,#7c3aed);-webkit-background-clip:text;background-clip:text}
+#why-dds h2,#team h2{background:linear-gradient(92deg,#047857,#0284c7 55%,#7c3aed);-webkit-background-clip:text;background-clip:text}
+.live h2{background:linear-gradient(92deg,#f9a8d4,#fcd34d 45%,#6ee7b7 75%,#67e8f9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{box-shadow:0 6px 18px rgba(0,0,0,.14);border:1px solid rgba(255,255,255,.7)}
+
+/* colourful cards, panels, tables */
+.card{border:2px solid rgba(255,255,255,.8);box-shadow:0 16px 36px rgba(76,29,149,.22)}
+.card p{color:#334155}
+.cards3 .card:nth-child(1){background:linear-gradient(160deg,#fdf2f8,#fbcfe8)}
+.cards3 .card:nth-child(2){background:linear-gradient(160deg,#ecfeff,#a5f3fc)}
+.cards3 .card:nth-child(3){background:linear-gradient(160deg,#fffbeb,#fde68a)}
+#team .cards3 .card:nth-child(1){background:linear-gradient(160deg,#f5f3ff,#ddd6fe)}
+#team .cards3 .card:nth-child(2){background:linear-gradient(160deg,#ecfdf5,#a7f3d0)}
+#team .cards3 .card:nth-child(3){background:linear-gradient(160deg,#fff7ed,#fed7aa)}
+.strip{background:linear-gradient(92deg,#ede9fe,#fce7f3 45%,#cffafe);border:2px solid #c4b5fd;color:#334155}
+.stepper{background:linear-gradient(160deg,#ffffff,#ecfeff 55%,#f5f3ff);border:2px solid #67e8f9;box-shadow:0 16px 36px rgba(2,132,199,.25)}
+.sbtn.dark{background:linear-gradient(92deg,#7c3aed,#db2777);border-color:transparent}
+.sbtn{background:linear-gradient(92deg,#fef3c7,#fce7f3);border-color:#f9a8d4;font-weight:700}
+.stage:nth-child(1){background:#ede9fe;color:#6d28d9;border-color:#c4b5fd}
+.stage:nth-child(2){background:#fce7f3;color:#be185d;border-color:#f9a8d4}
+.stage:nth-child(3){background:#d1fae5;color:#047857;border-color:#6ee7b7}
+.stage.active{background:linear-gradient(92deg,#7c3aed,#db2777,#f59e0b);color:#fff;border-color:#fff;box-shadow:0 6px 18px rgba(219,39,119,.4)}
+.block:nth-child(1){background:#ede9fe}.block:nth-child(2){background:#fce7f3}
+.block:nth-child(3){background:#fef3c7}.block:nth-child(4){background:#d1fae5}
+.block:nth-child(5){background:#cffafe}
+.block{color:#334155;border:2px solid rgba(255,255,255,.9)}
+.block.lit{border-color:#db2777;box-shadow:0 0 0 4px rgba(219,39,119,.30),0 10px 24px rgba(124,58,237,.25);background:#fff}
+.explain{background:linear-gradient(92deg,#4c1d95,#9d174d 52%,#075985);border:2px solid #f9a8d4}
+.explain .tech{color:#fde68a}
+table{border:2px solid #c4b5fd;box-shadow:0 16px 36px rgba(76,29,149,.20)}
+th{background:linear-gradient(92deg,#7c3aed,#db2777 50%,#0284c7);color:#fff}
+tbody tr:nth-child(even) td,tr:nth-child(even) td{background:#f5f3ff}
+tr:nth-child(odd) td{background:#fff7ed}
+.fig{border:2px solid #f9a8d4;box-shadow:0 16px 36px rgba(219,39,119,.20)}
+.spec div{border:2px solid rgba(255,255,255,.9);box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.spec div:nth-child(1){background:#ede9fe}.spec div:nth-child(2){background:#fce7f3}
+.spec div:nth-child(3){background:#cffafe}.spec div:nth-child(4){background:#fef3c7}
+.spec div:nth-child(5){background:#d1fae5}.spec div:nth-child(6){background:#fed7aa}
+.spec span{color:#334155}
+.note{background:linear-gradient(92deg,#fef3c7,#fce7f3);border:2px solid #f59e0b;color:#713f12}
+
+/* live DDS — full rainbow */
+.live{background:radial-gradient(820px 460px at 0% 0%,rgba(236,72,153,.85),transparent 62%),radial-gradient(780px 440px at 100% 18%,rgba(6,182,212,.85),transparent 62%),radial-gradient(720px 400px at 50% 118%,rgba(16,185,129,.80),transparent 62%),radial-gradient(560px 340px at 82% 92%,rgba(245,158,11,.75),transparent 65%),linear-gradient(135deg,#4c1d95,#9d174d 42%,#075985 78%,#065f46)}
+.live .intro{color:#fff}
+.scope{border:2px solid #67e8f9;background:rgba(7,11,38,.78);box-shadow:0 0 0 4px rgba(236,72,153,.30),0 18px 44px rgba(0,0,0,.35)}
+.wbtn{color:#fff;font-weight:800;border:2px solid rgba(255,255,255,.65)}
+.wbtn:nth-child(1){background:#7c3aed}.wbtn:nth-child(2){background:#0284c7}
+.wbtn:nth-child(3){background:#059669}.wbtn:nth-child(4){background:#d97706}
+.wbtn:nth-child(5){background:#e11d48}.wbtn:nth-child(6){background:#2563eb}
+.wbtn:nth-child(7){background:#9333ea}.wbtn:nth-child(8){background:#ca8a04}
+.wbtn.active{background:#fff;color:#9d174d;border-color:#facc15;box-shadow:0 0 0 4px rgba(250,204,21,.55),0 10px 24px rgba(0,0,0,.3)}
+.slider-row{color:#fff;font-weight:700}
+input[type=range]{accent-color:#ec4899}
+.readout{border:2px solid rgba(255,255,255,.6);box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.readout:nth-child(1){background:linear-gradient(135deg,#7c3aed,#db2777)}
+.readout:nth-child(2){background:linear-gradient(135deg,#0284c7,#059669)}
+.readout:nth-child(3){background:linear-gradient(135deg,#d97706,#e11d48)}
+.readout:nth-child(4){background:linear-gradient(135deg,#059669,#2563eb)}
+.readout small{color:#fff;opacity:.92}
+footer{background:linear-gradient(92deg,#7c3aed,#db2777 28%,#f59e0b 52%,#059669 76%,#0284c7);color:#fff;border-top:4px solid #facc15}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="#top">DSD-8</a>
+  <div class="links">
+    <a href="#overview">Overview</a><a href="#processor">Processor</a>
+    <a href="#why-dds">Why a DDS</a><a href="#waveforms">Waveforms</a>
+    <a href="#try">Try it</a><a href="#timing">Timing</a>
+    <a href="#proof">Proof</a><a href="#team">Team</a>
+  </div>
+</div></nav>
+
+<header class="hero" id="top"><div class="wrap">
+  <p class="kicker">Digital System Design · 8-bit processor + DDS generator<br>
+  Submitted by: Toufique Ahmed · Nadir · Junaid</p>
+  <div class="hero-grid">
+    <div>
+      <h1>A tiny computer we built from scratch, then taught to <span class="grad">make waves.</span></h1>
+      <p class="lede"><b>DSD-8</b> is a simple 8-bit processor written in Verilog (a language for describing chips).
+      It reads a program one instruction at a time and finishes each in exactly <b>3 clock cycles</b>.
+      We attached a small helper chip, the <b>DDS generator</b>, that produces 8 different waveforms —
+      sine, square, triangle and more — from one 16-bit phase accumulator, and proved the whole
+      system in simulation with <b>0 errors</b>.</p>
+      <div class="btns">
+        <a class="btn primary" href="#overview">▶ Start reading</a>
+        <a class="btn" href="#try">Run the DDS in the browser</a>
+      </div>
+    </div>
+    <figure class="diagram" style="margin:0">
+      <div class="row">
+        <div class="dside">
+          <svg class="wave-mini" viewBox="0 0 130 44" aria-hidden="true"><path d="M2 22 Q 18 2, 34 22 T 66 22 T 98 22 T 128 22" fill="none" stroke="#8b6bff" stroke-width="3" stroke-linecap="round"/></svg>
+          <b>a program</b><small>instructions in ROM<br>FTW + waveform select</small>
+          <svg class="wave-mini" viewBox="0 0 130 34" style="margin-top:14px" aria-hidden="true"><path d="M2 28 L34 28 L34 6 L66 6 L66 28 L98 28 L98 6 L128 6" fill="none" stroke="#22c7e6" stroke-width="3" stroke-linejoin="round"/></svg>
+          <b>8 waveforms</b><small>sine · square · triangle<br>saw · pulse · stairs · noise</small>
+        </div>
+        <div class="chip">
+          <h3>DSD-8</h3><small>our own 8-bit chip</small>
+          <div class="box"><b>CPU</b><span>reads the program<br>fetch · decode · execute</span></div>
+          <div class="bus">I/O bus · ports 0x50–0x53</div>
+          <div class="box dds"><b>DDS generator</b><span>16-bit phase accumulator<br>one sample every tick</span></div>
+        </div>
+        <div class="dside">
+          <div class="leds"><span class="led"></span><span class="led on"></span><span class="led on2"></span><span class="led"></span></div>
+          <b>sample out</b><small>8-bit value 0–255<br>read on port 0x53</small>
+        </div>
+      </div>
+      <figcaption>The idea in one picture: a program sets the frequency and picks a waveform, our own
+      processor talks to its helper chip over the I/O bus, and the DDS hands back a fresh 8-bit sample
+      every tick. Everything runs in a Verilog simulation of the chip.</figcaption>
+    </figure>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num n1">CPI 3</div><div class="lab">3 cycles per instruction</div><div class="sub">fetch → decode → execute, exactly, every time</div></div>
+    <div class="stat"><div class="num n2">8 waveforms</div><div class="lab">from one DDS</div><div class="sub">sine, square, triangle, saw up/down, pulse, staircase, noise</div></div>
+    <div class="stat"><div class="num n3">77 / 231</div><div class="lab">demo test PASS</div><div class="sub">77 instructions retired in 231 cycles, 0 errors</div></div>
+    <div class="stat"><div class="num n4">405 / 1,215</div><div class="lab">full test PASS</div><div class="sub">405 instructions, 384 DDS samples captured, 0 errors</div></div>
+    <div class="stat"><div class="num n5">787.35 kHz</div><div class="lab">default DDS frequency</div><div class="sub">FTW = 0x0810 at a 25 MHz tick (3.149 MHz at 100 MHz)</div></div>
+    <div class="stat"><div class="num n6">692 cells</div><div class="lab">Yosys synthesis</div><div class="sub">15 modules synthesised, 0 errors — real hardware, not just simulation</div></div>
+  </div>
+</div></header>
+
+<section id="overview"><div class="wrap">
+  <span class="pill"><i>01</i> Overview</span>
+  <h2>What we built, in three parts</h2>
+  <p class="intro">Think of a very small calculator that follows a written program, a specialist
+  assistant that makes waveforms, and a pile of checks proving the two agree.</p>
+  <div class="cards3">
+    <div class="card"><div class="no">1</div><h3>The processor</h3>
+      <p>DSD-8 reads a program one instruction at a time: 8 registers, separate program and data
+      memories, and a control unit that finishes every instruction in exactly 3 clock cycles —
+      fetch, decode, execute. That fixed rhythm is what makes it easy to prove correct.</p></div>
+    <div class="card"><div class="no">2</div><h3>The DDS generator</h3>
+      <p>A Direct Digital Synthesis helper on the processor's I/O bus (ports 0x50–0x53). Software
+      writes a frequency word and picks 1 of 8 waveforms; a 16-bit phase accumulator then produces
+      a new 8-bit sample every tick, ready to read back on port 0x53.</p></div>
+    <div class="card"><div class="no">3</div><h3>The proof</h3>
+      <p>Self-checking test benches retire every instruction and compare it against what it should
+      do. Demo run: 77 instructions / 231 cycles. Full run: 405 / 1,215 with 384 DDS samples —
+      both PASS with 0 errors. Yosys then synthesised all 15 modules into 692 cells.</p></div>
+  </div>
+  <div class="strip"><b>The workflow:</b> write the program → load it into instruction memory →
+  run it on the Verilog design in ModelSim → the test bench checks every retired instruction and
+  every DDS sample. A trace line records each instruction that finishes and what it changed.</div>
+</div></section>
+
+<section class="soft" id="interactive"><div class="wrap">
+  <span class="pill"><i>02</i> Interactive diagram</span>
+  <h2>How the processor runs one instruction</h2>
+  <p class="intro">Pick an instruction and step through it. Lit-up blocks are the parts working in
+  that stage — plain English first, technical detail underneath.</p>
+  <div class="stepper">
+    <label for="instr">Pick an instruction</label>
+    <div class="controls">
+      <select id="instr">
+        <option value="add">Add two numbers — ADD R1, R2</option>
+        <option value="out">Start the DDS — OUT R0, 0x50</option>
+        <option value="in">Read a DDS sample — IN R2, 0x53</option>
+        <option value="branch">Branch if zero — BZ loop</option>
+      </select>
+      <button class="sbtn dark" id="nextBtn" type="button">Next step (1/3)</button>
+      <button class="sbtn" id="autoBtn" type="button">Auto-play</button>
+      <span class="cyc" id="cycLabel">ADD R1, R2 · 3 cycles</span>
+    </div>
+    <div class="stages" id="stages">
+      <span class="stage">1. Fetch</span><span class="stage">2. Decode</span><span class="stage">3. Execute</span>
+    </div>
+    <div class="blocks" id="blocks">
+      <div class="block" data-b="pc"><b>Program counter</b>holds the address</div>
+      <div class="block" data-b="rom"><b>Instruction memory</b>the program</div>
+      <div class="block" data-b="dec"><b>Decoder</b>splits the fields</div>
+      <div class="block" data-b="alu"><b>ALU + registers</b>does the maths</div>
+      <div class="block" data-b="io"><b>I/O bus + DDS</b>ports 0x50–0x53</div>
+    </div>
+    <div class="explain" id="explain"></div>
+  </div>
+</div></section>
+
+<section id="processor"><div class="wrap">
+  <span class="pill"><i>03</i> Processor</span>
+  <h2>Inside the 8-bit processor</h2>
+  <p class="intro">A multi-cycle Harvard design: program and data live in separate memories, and the
+  control unit walks every instruction through the same three states.</p>
+  <div class="two">
+    <div class="spec">
+      <div><b>8-bit datapath</b><span>registers, ALU and buses are all 8 bits wide</span></div>
+      <div><b>CPI = 3</b><span>fetch, decode, execute — no exceptions in the test runs</span></div>
+      <div><b>Harvard memories</b><span>instruction ROM and data RAM are separate</span></div>
+      <div><b>Flags register</b><span>zero / carry results feed the branch instructions</span></div>
+      <div><b>I/O bus</b><span>OUT writes a port, IN reads it — DDS lives at 0x50–0x53</span></div>
+      <div><b>Basys 3 board top</b><span>clock divider, debounce and 7-segment driver for the FPGA</span></div>
+    </div>
+    <figure class="fig" style="margin-top:0">
+      <img src="assets/system_block.png" alt="DSD-8 system block diagram: CPU, memories, I/O bus and DDS generator" loading="lazy" onerror="this.onerror=null;this.src='images/system_block.png'">
+      <figcaption>System block diagram — program memory and CPU on the left, the I/O bus in the
+      middle, and the DDS generator as a peripheral the CPU programs and reads back.</figcaption>
+    </figure>
+  </div>
+</div></section>
+
+<section class="soft" id="why-dds"><div class="wrap">
+  <span class="pill"><i>04</i> Why a DDS</span>
+  <h2>One accumulator, eight waveforms</h2>
+  <p class="intro">Making a wave in software would keep the tiny CPU busy every sample. Instead the
+  CPU writes two numbers once — the frequency tuning word (FTW) and the waveform choice — and the
+  DDS hardware does the rest: every tick it adds FTW to a 16-bit phase accumulator, and the top
+  bits of phase become the sample. Bigger FTW, faster wave.</p>
+  <div id="waveforms">
+  <table>
+    <tr><th>Wave</th><th>Name</th><th>How the sample is made</th></tr>
+    <tr><td>0</td><td>Sine</td><td>Top 4 bits of phase into a 16-entry look-up table</td></tr>
+    <tr><td>1</td><td>Square</td><td>Top 1 bit gives 0 or 255</td></tr>
+    <tr><td>2</td><td>Triangle</td><td>Top bit plus ramp bits, up then down</td></tr>
+    <tr><td>3</td><td>Saw up</td><td>Top 8 bits directly</td></tr>
+    <tr><td>4</td><td>Saw down</td><td>255 − top 8 bits</td></tr>
+    <tr><td>5</td><td>Pulse 25%</td><td>Top 2 bits = 00 gives 255, else 0</td></tr>
+    <tr><td>6</td><td>Staircase</td><td>Top 3 bits give 1 of 8 fixed levels</td></tr>
+    <tr><td>7</td><td>Noise</td><td>LFSR register value</td></tr>
+  </table>
+  <figure class="fig">
+    <img src="assets/waveforms.png" alt="All eight DDS waveforms plotted against phase" loading="lazy" onerror="this.onerror=null;this.src='images/waveforms.png'">
+    <figcaption>All 8 DDS waveforms at FTW = 0x0810. X-axis is phase through one full period,
+    Y-axis is the 8-bit sample, 0–255 — plotted from the exact equations in <code>dds_generator.v</code>.</figcaption>
+  </figure>
+  </div>
+</div></section>
+
+<section class="live" id="try"><div class="wrap">
+  <span class="pill"><i>05</i> Try it</span>
+  <h2>Run the DDS in your browser</h2>
+  <p class="intro">The same rules as the Verilog: a 16-bit phase accumulator adds the FTW every tick,
+  and the waveform rule turns phase into an 8-bit sample. Pick a wave and slide the frequency.</p>
+  <div class="scope"><canvas id="scope" width="1040" height="260" aria-label="Live DDS waveform display"></canvas></div>
+  <div class="waves" id="waveBtns"></div>
+  <div class="slider-row">
+    <label for="ftw">Frequency word (FTW)</label>
+    <input type="range" id="ftw" min="128" max="16384" step="16" value="2064">
+  </div>
+  <div class="readouts">
+    <div class="readout"><small>Waveform</small><b id="rWave">Sine</b></div>
+    <div class="readout"><small>FTW</small><b id="rFtw">0x0810</b></div>
+    <div class="readout"><small>Frequency @ 25 MHz</small><b id="rFreq">787.35 kHz</b></div>
+    <div class="readout"><small>Sample (0–255)</small><b id="rSample">128</b></div>
+  </div>
+</div></section>
+
+<section id="timing"><div class="wrap">
+  <span class="pill"><i>06</i> Timing</span>
+  <h2>Three cycles, every instruction</h2>
+  <p class="intro">The control unit is a small state machine — fetch, decode, execute, back to fetch.
+  77 instructions × 3 = 231 cycles in the demo run, and 405 × 3 = 1,215 in the full run: the
+  arithmetic itself is the proof that CPI is exactly 3.</p>
+  <div class="figgrid">
+    <figure class="fig"><img src="assets/timing_add.png" alt="Timing diagram of an ADD instruction over three clock cycles" loading="lazy" onerror="this.onerror=null;this.src='images/timing_add.png'">
+      <figcaption>A normal instruction (ADD) across its 3 cycles: fetch the word, decode the
+      fields, execute and write the result back.</figcaption></figure>
+    <figure class="fig"><img src="assets/fsm_states.png" alt="Control unit state diagram" loading="lazy" onerror="this.onerror=null;this.src='images/fsm_states.png'">
+      <figcaption>The control-unit state diagram — the same three-state rhythm for every instruction,
+      with stall and halt handled as special cases.</figcaption></figure>
+  </div>
+</div></section>
+
+<section class="soft" id="proof"><div class="wrap">
+  <span class="pill"><i>07</i> Proof</span>
+  <h2>Simulation PASS, then real synthesis</h2>
+  <p class="intro">First the design had to behave: self-checking test benches in ModelSim. Then it
+  had to be buildable: Yosys synthesised the Verilog into a gate-level netlist.</p>
+  <table>
+    <tr><th>Check</th><th>Result</th><th>What it proves</th></tr>
+    <tr><td>Demo test bench</td><td><b>77 instructions / 231 cycles — PASS</b></td><td>The DDS demo program runs end to end, CPI exactly 3</td></tr>
+    <tr><td>Full test bench</td><td><b>405 / 1,215 cycles, 384 samples — PASS</b></td><td>All 8 waveforms captured and checked, 0 errors</td></tr>
+    <tr><td>Yosys synthesis</td><td><b>15 modules, 692 cells, 0 errors</b></td><td>The Verilog is real hardware, not simulation-only code</td></tr>
+    <tr><td>Decoder</td><td><b>0 cells</b></td><td>Pure wiring — the fields are just slices of the instruction word</td></tr>
+  </table>
+  <div class="figgrid" style="margin-top:18px">
+    <figure class="fig"><img src="assets/yosys_combined_processor_dds.png" alt="Yosys netlist schematic, processor and DDS combined" loading="lazy" onerror="this.onerror=null;this.src='images/yosys_combined_processor_dds.png'">
+      <figcaption>Yosys netlist — processor + DDS combined, start to end.</figcaption></figure>
+    <figure class="fig"><img src="assets/yosys_dds_separate.png" alt="Yosys netlist schematic, DDS generator only" loading="lazy" onerror="this.onerror=null;this.src='images/yosys_dds_separate.png'">
+      <figcaption>Yosys netlist — the DDS generator on its own (47 cells).</figcaption></figure>
+  </div>
+  <div class="note"><b>Honest scope:</b> as submitted there is no DAC driver, so the DDS sample is a
+  changing digital number inside the FPGA, read by the CPU through port 0x53 in simulation — there
+  is no physical analog wave from the board yet. Sending samples out to a DAC (for example a Pmod
+  R2R) and measuring with an oscilloscope is the natural next step.</div>
+</div></section>
+
+<section id="team"><div class="wrap">
+  <span class="pill"><i>08</i> Team</span>
+  <h2>Who built what</h2>
+  <p class="intro">18 Verilog files: 13 owned individually, 5 shared by everyone — including the DDS
+  generator and the test benches.</p>
+  <div class="cards3">
+    <div class="card"><div class="no">A</div><h3>Toufique Ahmed</h3>
+      <p>Fetch, decode and CPU integration — <code>prog_counter.v</code>, <code>instr_memory.v</code>,
+      <code>instr_decoder.v</code>, <code>dsd8_cpu.v</code>.</p></div>
+    <div class="card"><div class="no">B</div><h3>Nadir</h3>
+      <p>Datapath and board top — <code>register_file.v</code>, <code>alu.v</code>,
+      <code>flags_reg.v</code>, <code>dsd8_top.v</code>.</p></div>
+    <div class="card"><div class="no">C</div><h3>Junaid</h3>
+      <p>Control, memory, I/O and board helpers — <code>control_unit.v</code>, <code>data_memory.v</code>,
+      <code>io_bus.v</code>, <code>seg7_driver.v</code>, <code>btn_debounce.v</code>.</p></div>
+  </div>
+  <div class="strip"><b>Shared by all three:</b> <code>dds_generator.v</code>, <code>peripherals.v</code>,
+  <code>design.sv</code>, <code>tb_dsd8_dds_8wave.v</code>, <code>testbench.sv</code> — tools: ModelSim,
+  VS Code and EDA Playground.</div>
+</div></section>
+
+<footer><div class="wrap">
+  <span><b>DSD-8</b> — 8-bit multi-cycle processor with 8-waveform DDS generator</span>
+  <span>Toufique Ahmed · Nadir · Junaid — Digital System Design</span>
+</div></footer>
+
+<script>
+/* ---------- instruction stepper ---------- */
+var INSTR = {
+  add:{label:"ADD R1, R2 · 3 cycles", steps:[
+    {lit:["pc","rom"], html:"<b>Fetch.</b> The program counter points at the ADD instruction, and instruction memory hands the word to the CPU.", tech:"PC → instruction ROM address; the instruction word is latched for decode."},
+    {lit:["dec","alu"], html:"<b>Decode.</b> The decoder splits the word into fields — opcode, destination, source — and the register file reads R1 and R2.", tech:"The decoder is pure wiring (0 Yosys cells): fields are slices of the instruction word."},
+    {lit:["alu"], html:"<b>Execute.</b> The ALU adds the two registers, the result is written back, flags update, and the PC moves to the next instruction.", tech:"One retire pulse: exactly one instruction finishes, in exactly 3 cycles."}]},
+  out:{label:"OUT R0, 0x50 · 3 cycles", steps:[
+    {lit:["pc","rom"], html:"<b>Fetch.</b> The CPU fetches the OUT instruction that will start the DDS.", tech:"R0 already holds 0x80 — DDS ON plus waveform 0 (sine)."},
+    {lit:["dec","alu"], html:"<b>Decode.</b> The decoder sees an I/O write: port 0x50, data from R0.", tech:"Ports 0x50 = control, 0x51/0x52 = FTW low/high, 0x53 = sample."},
+    {lit:["io"], html:"<b>Execute.</b> The byte crosses the I/O bus into the DDS control register — and the waveform starts.", tech:"From now on the phase accumulator adds FTW every tick, with no more CPU work."}]},
+  "in":{label:"IN R2, 0x53 · 3 cycles", steps:[
+    {lit:["pc","rom"], html:"<b>Fetch.</b> The CPU fetches the IN instruction that reads the live DDS sample.", tech:"The DDS has been running on its own since the OUT to port 0x50."},
+    {lit:["dec","io"], html:"<b>Decode.</b> The decoder sees an I/O read from port 0x53, destination R2.", tech:"Port 0x53 always presents the current 8-bit sample, 0–255."},
+    {lit:["io","alu"], html:"<b>Execute.</b> The sample crosses the bus and lands in R2 — the program now holds one point of the wave.", tech:"Repeat the read and you trace the waveform, one sample per instruction."}]},
+  branch:{label:"BZ loop · 3 cycles", steps:[
+    {lit:["pc","rom"], html:"<b>Fetch.</b> The CPU fetches the branch instruction at the bottom of the loop.", tech:"A previous CMP or arithmetic instruction already set the flags."},
+    {lit:["dec","alu"], html:"<b>Decode.</b> The decoder extracts the branch target; the flags register says whether the last result was zero.", tech:"Zero flag = 1 means “branch taken” for BZ."},
+    {lit:["pc"], html:"<b>Execute.</b> If zero, the PC jumps back to the loop start; if not, it simply moves to the next instruction.", tech:"Either way it costs the same 3 cycles — CPI never changes."}]}
+};
+var cur="add", step=0, timer=null;
+var stages=document.querySelectorAll("#stages .stage"),
+    blocks=document.querySelectorAll("#blocks .block"),
+    explain=document.getElementById("explain"),
+    nextBtn=document.getElementById("nextBtn"),
+    cyc=document.getElementById("cycLabel");
+function render(){
+  var s=INSTR[cur].steps[step];
+  stages.forEach(function(el,i){el.classList.toggle("active",i===step);});
+  blocks.forEach(function(el){el.classList.toggle("lit",s.lit.indexOf(el.dataset.b)>=0);});
+  explain.innerHTML=s.html+'<span class="tech">'+s.tech+"</span>";
+  nextBtn.textContent="Next step ("+(step+1)+"/3)";
+  cyc.textContent=INSTR[cur].label;
+}
+function advance(){step=(step+1)%3;render();}
+nextBtn.addEventListener("click",advance);
+document.getElementById("instr").addEventListener("change",function(e){cur=e.target.value;step=0;render();});
+var autoBtn=document.getElementById("autoBtn");
+autoBtn.addEventListener("click",function(){
+  if(timer){clearInterval(timer);timer=null;autoBtn.textContent="Auto-play";}
+  else{timer=setInterval(advance,1600);autoBtn.textContent="Stop";}
+});
+render();
+
+/* ---------- live DDS (same waveform rules as dds_generator.v) ---------- */
+var SINE=[128,176,218,245,255,245,218,176,128,80,38,11,0,11,38,80];
+var STAIR=[0,36,73,109,146,182,219,255];
+var NAMES=["Sine","Square","Triangle","Saw up","Saw down","Pulse 25%","Staircase","Noise"];
+var COLORS=["#8b6bff","#22c7e6","#2fd68f","#ffb02e","#ff5d8f","#4d8dff","#c084fc","#facc15"];
+var wave=0, ftw=2064, phase=0, lfsr=0x5A;
+function sample(p){
+  var top=p>>8;
+  switch(wave){
+    case 0:return SINE[p>>12];
+    case 1:return (p>>15)?255:0;
+    case 2:return top<128?top*2:255-(top-128)*2;
+    case 3:return top;
+    case 4:return 255-top;
+    case 5:return (p>>14)===0?255:0;
+    case 6:return STAIR[p>>13];
+    default:
+      var fb=((lfsr>>7)^(lfsr>>5)^(lfsr>>4)^(lfsr>>3))&1;
+      lfsr=((lfsr<<1)&0xFF)|fb; return lfsr;
+  }
+}
+var cv=document.getElementById("scope"), ctx=cv.getContext("2d");
+function draw(){
+  var W=cv.width,H=cv.height,N=240,pts=[],p=phase,s=128;
+  for(var i=0;i<N;i++){s=sample(p);pts.push(s);p=(p+ftw)&0xFFFF;}
+  phase=(phase+ftw*2)&0xFFFF;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle="rgba(120,140,255,.16)";ctx.lineWidth=1;
+  for(var g=1;g<4;g++){ctx.beginPath();ctx.moveTo(0,H*g/4);ctx.lineTo(W,H*g/4);ctx.stroke();}
+  ctx.strokeStyle=COLORS[wave];ctx.lineWidth=3;ctx.lineJoin="round";ctx.beginPath();
+  pts.forEach(function(v,i){
+    var x=i/(N-1)*W, y=H-14-(v/255)*(H-28);
+    if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+  });
+  ctx.stroke();
+  document.getElementById("rSample").textContent=s;
+}
+var btnWrap=document.getElementById("waveBtns");
+NAMES.forEach(function(n,i){
+  var b=document.createElement("button");
+  b.type="button";b.className="wbtn"+(i===0?" active":"");b.textContent=i+" · "+n;
+  b.addEventListener("click",function(){
+    wave=i;phase=0;
+    btnWrap.querySelectorAll(".wbtn").forEach(function(x,j){x.classList.toggle("active",j===i);});
+    document.getElementById("rWave").textContent=n;draw();
+  });
+  btnWrap.appendChild(b);
+});
+var ftwInput=document.getElementById("ftw");
+function ftwRender(){
+  ftw=parseInt(ftwInput.value,10);
+  document.getElementById("rFtw").textContent="0x"+ftw.toString(16).toUpperCase().padStart(4,"0");
+  var f=ftw/65536*25e6;
+  document.getElementById("rFreq").textContent=f>=1e6?(f/1e6).toFixed(3)+" MHz":(f/1e3).toFixed(2)+" kHz";
+  draw();
+}
+ftwInput.addEventListener("input",ftwRender);
+ftwRender();
+var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+if(!reduced)setInterval(draw,90);
+</script>
+</body>
+</html>
